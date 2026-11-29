@@ -81,7 +81,7 @@
       </div>
       <div class="p-5 overflow-y-auto space-y-4 text-sm sm:text-base leading-relaxed text-slate-800">
         <div class="bg-sky-50 border-l-4 border-sky-600 p-3.5 rounded-r-lg">
-          <h3 class="font-black text-sky-950 mb-1">1. 1ラウンドの流れ（交互ターン制）</h3>
+          <h3 class="font-black text-sky-950 mb-1">1. 1ラウンドの流れ（完全交互ターン制）</h3>
           <ol class="list-decimal pl-5 space-y-1.5">
             <li><strong>【前半：先攻チームのターン】</strong>
               <br>① 先攻の親が3つのヒントを入力して公開します。
@@ -91,7 +91,7 @@
             <li><strong>【後半：後攻チームのターン】</strong>
               <br>① 後攻の親が3つのヒントを入力して公開します。
               <br>② <strong>後攻チームは解読</strong>、<strong>先攻チームは盗聴</strong>を行います（※第1Rは盗聴なし）。
-              <br>③ 結果判定を行います。
+              <br>③ 結果判定を行います。次ラウンドも先攻・後攻は変わらず、必ず「先攻 → 後攻 → 先攻 → 後攻…」の完全交互で進行します。
             </li>
           </ol>
         </div>
@@ -294,7 +294,7 @@ function playSound(type) {
  * 3. 通信・状態管理（ホスト権威型 PeerJS）
  * ============================================================================
  */
-const ROOM_PREFIX = 'decrypto-jp-room-v8-';
+const ROOM_PREFIX = 'decrypto-jp-room-v10-';
 let peer = null;
 let isHost = false;
 let myPeerId = '';
@@ -996,7 +996,6 @@ function evaluateTurnResult() {
     interceptOkByEnemy: interceptOk
   });
 
-  // 1ターンずつ順番に進むため、このターン終了時点で2個に到達した側が1チームだけ確定する
   const activeName = activeKey === 'WHITE' ? 'ホワイトチーム' : 'ブラックチーム';
   const defendingName = defendingKey === 'WHITE' ? 'ホワイトチーム' : 'ブラックチーム';
 
@@ -1072,7 +1071,6 @@ function proceedAfterTurnResult() {
     return;
   }
 
-  masterState.firstTeam = masterState.firstTeam === 'WHITE' ? 'BLACK' : 'WHITE';
   masterState.teams.WHITE.encryptorIndex += 1;
   masterState.teams.BLACK.encryptorIndex += 1;
   setupTurn(masterState.round + 1, 'FIRST');
@@ -1241,7 +1239,7 @@ function renderTitleScreen() {
     '        <i class="fa-solid fa-user-secret"></i>',
     '      </div>',
     '      <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900">DECRYPTO</h1>',
-    '      <p class="text-sm sm:text-base font-bold text-slate-600">交互ターン制・盗聴リアルタイム同期・ミス2回即敗北<br>厳選お題480語 ＆ 味方専用チャット搭載</p>',
+    '      <p class="text-sm sm:text-base font-bold text-slate-600">完全交互ターン制（白→黒→白→黒…）・盗聴リアルタイム同期<br>厳選お題480語 ＆ 味方専用チャット搭載</p>',
     '    </div>',
     '    <div class="space-y-4">',
     '      <div>',
@@ -1303,8 +1301,8 @@ function renderLobbyScreen() {
     '  <div class="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">',
     `    <div><h2 class="text-xl sm:text-2xl font-black text-slate-900">作戦待機ロビー（現在 ${total} / 8人）</h2><p class="text-sm font-bold text-slate-600 mt-0.5">${startHint}</p></div>`,
     isHost
-      ? `<div class="flex flex-wrap items-center gap-2"><button onclick="sendActionToHost({ type: 'SET_FIRST_TEAM', team: '${nextFirstTeam}' }); playSound('tap');" class="btn-press bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm">第1R先攻：<strong>${viewState.firstTeam === 'WHITE' ? 'ホワイト' : 'ブラック'}</strong>（切替）</button><button onclick="sendActionToHost({ type: 'AUTO_ASSIGN_TEAMS' }); playSound('tap');" class="btn-press bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow"><i class="fa-solid fa-shuffle text-amber-400"></i>チーム自動振り分け</button></div>`
-      : `<span class="bg-amber-100 text-amber-950 border border-amber-300 font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm">第1R先攻：<strong>${viewState.firstTeam === 'WHITE' ? 'ホワイト' : 'ブラック'}</strong></span>`,
+      ? `<div class="flex flex-wrap items-center gap-2"><button onclick="sendActionToHost({ type: 'SET_FIRST_TEAM', team: '${nextFirstTeam}' }); playSound('tap');" class="btn-press bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm">先攻チーム：<strong>${viewState.firstTeam === 'WHITE' ? 'ホワイト' : 'ブラック'}</strong>（切替）</button><button onclick="sendActionToHost({ type: 'AUTO_ASSIGN_TEAMS' }); playSound('tap');" class="btn-press bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow"><i class="fa-solid fa-shuffle text-amber-400"></i>チーム自動振り分け</button></div>`
+      : `<span class="bg-amber-100 text-amber-950 border border-amber-300 font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm">先攻チーム：<strong>${viewState.firstTeam === 'WHITE' ? 'ホワイト' : 'ブラック'}</strong></span>`,
     '  </div>',
     '  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">',
     '    <div class="bg-sky-50 border-3 team-white-border rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">',
@@ -1557,16 +1555,20 @@ function renderTurnResultPanel() {
   ].join('');
 }
 
-function renderTeamRecordSheet(tKey, title) {
-  const t = viewState.teams[tKey];
-  const isWhite = tKey === 'WHITE';
+function buildCluesByDigit(teamData) {
   const cluesByDigit = { 1: [], 2: [], 3: [], 4: [] };
-
-  t.history.forEach(h => {
+  (teamData.history || []).forEach(h => {
     h.code.forEach((digit, idx) => {
       cluesByDigit[digit].push(`R${h.round}: ${h.clues[idx]}`);
     });
   });
+  return cluesByDigit;
+}
+
+function renderTeamRecordSheet(tKey, title) {
+  const t = viewState.teams[tKey];
+  const isWhite = tKey === 'WHITE';
+  const cluesByDigit = buildCluesByDigit(t);
 
   return [
     `<div class="bg-white border-2 ${isWhite ? 'border-sky-300' : 'border-amber-300'} rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-3">`,
@@ -1618,7 +1620,17 @@ function renderGameOverScreen() {
     `  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${['WHITE', 'BLACK'].map(tKey => {
       const t = viewState.teams[tKey];
       const isW = tKey === 'WHITE';
-      return `<div class="bg-white border-3 ${isW ? 'team-white-border' : 'team-black-border'} rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm"><div class="flex items-center justify-between border-b border-slate-200 pb-2"><h3 class="text-lg font-black ${isW ? 'text-sky-950' : 'text-amber-950'}">${isW ? 'ホワイトチーム' : 'ブラックチーム'}の正体キーワード</h3><span class="text-xs font-black bg-slate-100 px-2.5 py-1 rounded-full">傍受: ${t.interceptTokens} / ミス: ${t.miscommTokens}</span></div><div class="grid grid-cols-2 gap-2">${t.keywords.map((kw, i) => `<div class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 flex items-center gap-2"><span class="font-mono-tech font-black px-2 py-0.5 rounded text-sm ${isW ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white'}">#${i + 1}</span><span class="font-black text-base text-slate-900">${escapeHtml(kw)}</span></div>`).join('')}</div></div>`;
+      const cluesByDigit = buildCluesByDigit(t);
+      return [
+        `<div class="bg-white border-3 ${isW ? 'team-white-border' : 'team-black-border'} rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">`,
+        `  <div class="flex items-center justify-between border-b border-slate-200 pb-2"><h3 class="text-lg font-black ${isW ? 'text-sky-950' : 'text-amber-950'}">${isW ? 'ホワイトチーム' : 'ブラックチーム'}の正体キーワード</h3><span class="text-xs font-black bg-slate-100 px-2.5 py-1 rounded-full">傍受: ${t.interceptTokens} / ミス: ${t.miscommTokens}</span></div>`,
+        `  <div class="grid grid-cols-2 gap-2">${t.keywords.map((kw, i) => `<div class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 flex items-center gap-2"><span class="font-mono-tech font-black px-2 py-0.5 rounded text-sm ${isW ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white'}">#${i + 1}</span><span class="font-black text-base text-slate-900">${escapeHtml(kw)}</span></div>`).join('')}</div>`,
+        `  <div class="space-y-2 pt-1">`,
+        `    <div class="text-xs font-black text-slate-600"><i class="fa-solid fa-note-sticky mr-1"></i>キーワードごとのヒントメモ結果</div>`,
+        `    <div class="grid grid-cols-2 gap-2">${[1, 2, 3, 4].map(digit => `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="flex items-center gap-1.5 mb-1"><span class="font-mono-tech font-black text-xs px-2 py-0.5 rounded ${isW ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white'}">#${digit}</span><span class="text-xs font-black text-slate-900 truncate">${t.keywords ? escapeHtml(t.keywords[digit - 1]) : ''}</span></div><ul class="text-xs font-bold text-slate-700 space-y-0.5">${cluesByDigit[digit].length ? cluesByDigit[digit].map(item => `<li>・${escapeHtml(item)}</li>`).join('') : '<li class="text-slate-400 font-normal">記録なし</li>'}</ul></div>`).join('')}</div>`,
+        `  </div>`,
+        `</div>`
+      ].join('');
     }).join('')}</div>`,
     isHost
       ? '<div class="text-center pt-2"><button onclick="sendActionToHost({ type: \'RETURN_TO_LOBBY\' }); playSound(\'action\');" class="btn-press bg-emerald-600 hover:bg-emerald-700 text-white font-black px-8 py-4 rounded-2xl shadow-lg text-lg inline-flex items-center gap-2"><i class="fa-solid fa-rotate-left"></i>ロビーに戻って再戦する</button></div>'

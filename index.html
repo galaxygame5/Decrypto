@@ -42,7 +42,7 @@
           <i class="fa-solid fa-user-secret mr-1 text-amber-400"></i>DECRYPTO
         </span>
         <span class="hidden md:inline-block bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold px-2 py-0.5 rounded text-xs">
-          厳選お題: 480語
+          厳選お題: 800語
         </span>
         <span id="header-room-badge" class="hidden bg-sky-100 text-sky-900 border border-sky-300 font-bold px-2.5 py-1 rounded-full text-xs sm:text-sm">
           合言葉: <span id="header-room-code" class="font-mono-tech text-base"></span>
@@ -114,59 +114,104 @@
 <script>
 /**
  * ============================================================================
- * 1. 厳選お題データ（全480語）
+ * 1. 厳選お題データ（重複なし・全800語）
  * ============================================================================
  */
-const KEYWORD_DICTIONARY = [
-  "写真", "王冠", "歯", "肌", "カレンダー", "パンツ", "耳", "塔", "ビール", "真珠",
-  "夜", "心理学", "ピラミッド", "氷山", "オーロラ", "忍者", "図書館", "磁石", "砂時計", "幽霊",
-  "新幹線", "化石", "鏡", "花火", "宇宙飛行士", "温泉", "迷路", "サンゴ礁", "探偵", "風車",
-  "暗号", "サーカス", "隕石", "ピアノ", "灯台", "寿司", "地震", "仮面", "海底", "時計",
-  "翼", "裁判所", "虹", "宝くじ", "サボテン", "映画館", "雪だるま", "海賊", "雷", "美術館",
-  "重力", "チョコレート", "城", "夢", "顕微鏡", "ペンギン", "銀行", "仮面舞踏会", "台風", "剣",
-  "影", "水族館", "魔法使い", "火山", "カメラ", "結婚式", "サメ", "地下鉄", "辞書", "太陽",
-  "泥棒", "遊園地", "氷", "オリンピック", "バイオリン", "砂漠", "スパイ", "病院", "ロケット", "桜",
-  "宝石", "駅", "ロボット", "霧", "カレーライス", "王様", "洞窟", "新聞", "クジラ", "クリスマス",
-  "裁判官", "月", "ギター", "博物館", "竜巻", "騎士", "空港", "鍵", "パンダ", "マジック",
-  "森林", "博士", "傘", "津波", "コーヒー", "戦車", "お祭り", "地球儀", "フクロウ", "牢屋",
-  "星", "大工", "電話", "オアシス", "侍", "デパート", "虹色", "潜水艦", "ちょうちょ", "卒業式",
-  "声", "神社", "冒険家", "銀河", "はさみ", "ハロウィン", "ライオン", "飛行機", "地図", "朝露",
-  "怪盗", "動物園", "マグマ", "ワールドカップ", "ドラム", "草原", "弁護士", "郵便局", "気球", "ひまわり",
-  "ダイヤモンド", "港", "アンドロイド", "蜃気楼", "ラーメン", "女王", "渓谷", "教科書", "イルカ", "誕生日",
-  "大統領", "満月", "トランペット", "天文台", "吹雪", "武将", "ホテル", "財布", "コアラ", "サーフィン",
-  "滝", "料理人", "メガネ", "ブラックホール", "忍者屋敷", "コンビニ", "夕焼け", "ヘリコプター", "カブトムシ", "秘密基地",
-  "風", "医者", "懐中電灯", "サンゴ", "海賊船", "スタジアム", "花火大会", "ロープウェイ", "フラミンゴ", "文化祭",
-  "涙", "お寺", "宇宙人", "彗星", "望遠鏡", "修学旅行", "ゾウ", "自転車", "アルバム", "流れ星",
-  "ボディガード", "植物園", "溶岩", "甲子園", "オーケストラ", "湿原", "検察官", "消防署", "スペースシャトル", "もみじ",
-  "黄金", "橋", "サイボーグ", "陽炎", "ピザ", "皇帝", "半島", "小説", "シャチ", "バレンタイン",
-  "首相", "三日月", "ハープ", "研究所", "雪崩", "将軍", "劇場", "パスポート", "カンガルー", "スキー",
-  "湖", "建築家", "双眼鏡", "天の川", "からくり屋敷", "スーパー", "朝焼け", "豪華客船", "ホタル", "運動会",
-  "炎", "看護師", "ランタン", "流氷", "帆船", "ドーム球場", "盆踊り", "観覧車", "クジャク", "入学式",
-  "記憶", "教会", "吸血鬼", "日食", "コンパス", "キャンプ", "キリン", "パトカー", "日記", "オーロラ姫",
-  "ハンター", "牧場", "地層", "万博", "合唱", "渓流", "警察官", "交番", "人工衛星", "チューリップ",
-  "プラチナ", "トンネル", "人工知能", "スモッグ", "ハンバーガー", "貴族", "岬", "漫画", "ラッコ", "大晦日",
-  "知事", "新月", "フルート", "工場", "ひょう", "侍大将", "旅館", "名刺", "カバ", "スノーボード",
-  "川", "パティシエ", "虫眼鏡", "星座", "古戦場", "商店街", "星空", "ヨット", "ミツバチ", "遠足",
-  "煙", "歯医者", "ろうそく", "鍾乳洞", "貨物船", "アリーナ", "初詣", "ジェットコースター", "カメレオン", "成人式",
-  "嘘", "宮殿", "人魚", "月食", "砂時計", "バーベキュー", "トラ", "救急車", "手紙", "白夜",
-  "登山家", "農場", "断層", "紅白歌合戦", "交響曲", "干潟", "消防士", "市役所", "宇宙ステーション", "バラ",
-  "エメラルド", "ダム", "ドローン", "梅雨", "アイスクリーム", "お姫様", "盆地", "絵本", "アザラシ", "お正月",
-  "市長", "惑星", "サックス", "倉庫", "雷雨", "剣豪", "民宿", "切符", "ゴリラ", "スケート",
-  "海", "漁師", "マッチ", "樹海", "フェリー", "武道館", "節分", "メリーゴーランド", "テントウムシ", "同窓会",
-  "匂い", "薬剤師", "花火師", "地平線", "漁船", "競馬場", "七夕", "モノレール", "ダチョウ", "引っ越し",
-  "秘密", "遺跡", "狼男", "流星群", "天秤", "海水浴", "クマ", "消防車", "新聞記者", "極夜",
-  "パイロット", "果樹園", "温泉卵", "アカデミー賞", "オペラ", "高原", "自衛隊", "税関", "探査機", "あじさい",
-  "ルビー", "運河", "バーチャル", "木枯らし", "パンケーキ", "王子", "リアス式海岸", "百科事典", "ウミガメ", "エイプリルフール",
-  "外交官", "衛星", "チェロ", "発電所", "竜巻警報", "陰陽師", "別荘", "通帳", "シロクマ", "マラソン",
-  "山", "農家", "ライター", "水平線", "タンカー", "競輪場", "ハロウィン仮装", "ケーブルカー", "カマキリ", "忘年会",
-  "温度", "獣医", "照明", "地磁気", "いかだ", "サーキット", "クリスマスツリー", "路面電車", "ワシ", "新年会",
-  "直感", "神殿", "フランケンシュタイン", "黒点", "日時計", "肝試し", "オオカミ", "ブルドーザー", "編集者", "蜃気楼現象",
-  "船長", "ワイナリー", "間欠泉", "ノーベル賞", "ミュージカル", "カルスト台地", "海上保安庁", "大使館", "望遠カメラ", "ひがん花",
-  "サファイア", "水門", "ホログラム", "春一番", "ドーナツ", "執事", "フィヨルド", "図鑑", "マンボウ", "母の日",
-  "裁判員", "小惑星", "アコーディオン", "浄水場", "集中豪雨", "忍者刀", "山小屋", "領収書", "チーター", "トライアスロン",
-  "谷", "陶芸家", "焚き火", "地殻変動", "カヌー", "スキー場", "豆まき", "ゴンドラ", "トンボ", "歓迎会",
-  "速度", "整体師", "スポットライト", "オゾン層", "ボートのオール", "ゴルフ場", "除夜の鐘", "リニアモーターカー", "ハヤブサ", "送別会"
+const RAW_WORDS = [
+  "太陽", "月", "星", "地球", "宇宙", "銀河", "彗星", "隕石", "惑星", "衛星",
+  "オーロラ", "虹", "雷", "稲妻", "台風", "竜巻", "吹雪", "霧", "雲", "雨",
+  "雪", "氷", "氷山", "流氷", "霜", "朝露", "夕焼け", "朝焼け", "星空", "天の川",
+  "星座", "満月", "三日月", "新月", "日食", "月食", "流れ星", "蜃気楼", "陽炎", "木枯らし",
+  "春一番", "梅雨", "白夜", "極夜", "海", "空", "山", "川", "湖", "滝",
+  "森", "林", "ジャングル", "砂漠", "オアシス", "草原", "湿原", "高原", "谷", "渓谷",
+  "洞窟", "鍾乳洞", "火山", "溶岩", "マグマ", "地震", "津波", "雪崩", "地層", "化石",
+  "海岸", "砂浜", "岬", "半島", "島", "無人島", "サンゴ礁", "海底", "深海", "水平線",
+  "地平線", "温泉", "間欠泉", "沼", "池", "泉", "岩", "石", "砂", "泥",
+  "炎", "煙", "灰", "風", "光", "影", "闇", "夜", "朝", "昼",
+
+  "犬", "猫", "ライオン", "トラ", "チーター", "ヒョウ", "オオカミ", "キツネ", "タヌキ", "クマ",
+  "シロクマ", "パンダ", "コアラ", "カンガルー", "ゾウ", "キリン", "カバ", "サイ", "シマウマ", "ゴリラ",
+  "サル", "チンパンジー", "ウサギ", "リス", "ハムスター", "ネズミ", "ハリネズミ", "モグラ", "コウモリ", "シカ",
+  "イノシシ", "ウマ", "ウシ", "ブタ", "ヒツジ", "ヤギ", "ラクダ", "トナカイ", "アルパカ", "ラッコ",
+  "アザラシ", "アシカ", "セイウチ", "クジラ", "イルカ", "シャチ", "ジュゴン", "サメ", "エイ", "マグロ",
+  "サケ", "タイ", "フグ", "ウナギ", "タコ", "イカ", "クラゲ", "カニ", "エビ", "貝",
+  "真珠", "ヒトデ", "ウニ", "イソギンチャク", "カエル", "ヘビ", "トカゲ", "カメレオン", "ワニ", "カメ",
+  "ウミガメ", "恐竜", "ワシ", "タカ", "ハヤブサ", "フクロウ", "カラス", "スズメ", "ハト", "ツバメ",
+  "カモメ", "ペリカン", "フラミンゴ", "クジャク", "ダチョウ", "ペンギン", "ニワトリ", "アヒル", "ハクチョウ", "ツル",
+  "カブトムシ", "クワガタ", "チョウ", "トンボ", "セミ", "バッタ", "カマキリ", "ミツバチ", "アリ", "ホタル",
+
+  "桜", "ひまわり", "バラ", "チューリップ", "あじさい", "タンポポ", "コスモス", "アサガオ", "ユリ", "スミレ",
+  "ハス", "サボテン", "竹", "松", "もみじ", "イチョウ", "ヤシ", "キノコ", "コケ", "雑草",
+  "リンゴ", "バナナ", "ミカン", "イチゴ", "ブドウ", "メロン", "スイカ", "モモ", "ナシ", "パイナップル",
+  "レモン", "サクランボ", "マンゴー", "キウイ", "トマト", "キュウリ", "キャベツ", "レタス", "ニンジン", "ジャガイモ",
+  "タマネギ", "トウモロコシ", "カボチャ", "ナス", "ピーマン", "ダイコン", "ネギ", "ニンニク", "唐辛子", "米",
+  "パン", "おにぎり", "寿司", "刺身", "天ぷら", "ラーメン", "うどん", "そば", "カレー", "ハンバーグ",
+  "ステーキ", "焼肉", "焼き鳥", "唐揚げ", "餃子", "チャーハン", "オムライス", "ピザ", "パスタ", "グラタン",
+  "シチュー", "味噌汁", "鍋", "おでん", "たこ焼き", "お好み焼き", "納豆", "豆腐", "卵", "チーズ",
+  "バター", "牛乳", "ヨーグルト", "アイスクリーム", "ケーキ", "チョコレート", "クッキー", "プリン", "ドーナツ", "パンケーキ",
+  "団子", "大福", "かき氷", "綿あめ", "ポップコーン", "コーヒー", "紅茶", "緑茶", "ジュース", "ビール",
+
+  "家", "マンション", "城", "宮殿", "神殿", "神社", "お寺", "教会", "ピラミッド", "遺跡",
+  "塔", "灯台", "風車", "橋", "トンネル", "ダム", "港", "空港", "駅", "地下鉄",
+  "学校", "教室", "体育館", "プール", "図書館", "博物館", "美術館", "水族館", "動物園", "植物園",
+  "遊園地", "映画館", "劇場", "サーカス", "スタジアム", "ドーム", "武道館", "アリーナ", "競馬場", "ゴルフ場",
+  "スキー場", "キャンプ場", "公園", "商店街", "デパート", "スーパー", "コンビニ", "市場", "レストラン", "カフェ",
+  "居酒屋", "パン屋", "花屋", "本屋", "薬局", "病院", "歯医者", "銀行", "郵便局", "市役所",
+  "裁判所", "警察署", "交番", "消防署", "大使館", "工場", "倉庫", "発電所", "研究所", "天文台",
+  "ホテル", "旅館", "民宿", "別荘", "山小屋", "牧場", "農場", "果樹園", "田んぼ", "畑",
+  "迷路", "秘密基地", "牢屋", "地下室", "屋根裏", "ベランダ", "庭", "玄関", "階段", "エレベーター",
+
+  "車", "パトカー", "救急車", "消防車", "バス", "タクシー", "トラック", "ブルドーザー", "バイク", "自転車",
+  "電車", "新幹線", "モノレール", "路面電車", "リニア", "ケーブルカー", "ロープウェイ", "ゴンドラ", "船", "フェリー",
+  "ヨット", "クルーザー", "タンカー", "貨物船", "漁船", "帆船", "海賊船", "潜水艦", "ボート", "カヌー",
+  "いかだ", "飛行機", "ヘリコプター", "気球", "飛行船", "ロケット", "スペースシャトル", "人工衛星", "探査機", "ドローン",
+  "戦車", "戦闘機", "空母", "馬車", "そり", "スケボー", "キックボード", "ベビーカー", "車椅子", "エスカレーター",
+
+  "医者", "看護師", "薬剤師", "歯医者", "獣医", "整体師", "警察官", "刑事", "探偵", "スパイ",
+  "怪盗", "泥棒", "海賊", "弁護士", "検察官", "裁判官", "消防士", "自衛官", "パイロット", "船長",
+  "宇宙飛行士", "運転手", "車掌", "駅員", "料理人", "シェフ", "パティシエ", "漁師", "農家", "大工",
+  "建築家", "陶芸家", "画家", "漫画家", "小説家", "編集者", "新聞記者", "カメラマン", "歌手", "アイドル",
+  "俳優", "声優", "監督", "ダンサー", "ピアニスト", "指揮者", "マジシャン", "ピエロ", "モデル", "美容師",
+  "教師", "教授", "博士", "科学者", "プログラマー", "社長", "秘書", "執事", "メイド", "ボディガード",
+  "王様", "女王", "王子", "お姫様", "皇帝", "貴族", "騎士", "侍", "武将", "将軍",
+  "忍者", "陰陽師", "僧侶", "神主", "サンタクロース", "魔法使い", "魔女", "占い師", "勇者", "魔王",
+  "幽霊", "吸血鬼", "狼男", "人魚", "天使", "悪魔", "妖精", "巨人", "小人", "宇宙人",
+  "ロボット", "アンドロイド", "サイボーグ", "ミイラ", "ゾンビ", "赤ちゃん", "双子", "ライバル", "英雄", "冒険家",
+
+  "時計", "砂時計", "目覚まし時計", "カレンダー", "日記", "アルバム", "手紙", "はがき", "切手", "名刺",
+  "財布", "通帳", "パスポート", "切符", "領収書", "宝くじ", "地図", "地球儀", "コンパス", "天秤",
+  "鏡", "メガネ", "サングラス", "虫眼鏡", "顕微鏡", "望遠鏡", "双眼鏡", "カメラ", "懐中電灯", "ランタン",
+  "ろうそく", "マッチ", "ライター", "焚き火", "花火", "スポットライト", "照明", "傘", "日傘", "レインコート",
+  "鍵", "南京錠", "金庫", "宝箱", "鎖", "ロープ", "はしご", "バケツ", "ほうき", "掃除機",
+  "洗濯機", "冷蔵庫", "電子レンジ", "エアコン", "扇風機", "ストーブ", "こたつ", "布団", "枕", "ベッド",
+  "ソファ", "椅子", "机", "本棚", "タンス", "カーテン", "じゅうたん", "クッション", "ぬいぐるみ", "人形",
+  "はさみ", "カッター", "のり", "セロテープ", "ホッチキス", "鉛筆", "消しゴム", "ペン", "筆", "絵の具",
+  "定規", "ノート", "教科書", "辞書", "図鑑", "百科事典", "小説", "漫画", "絵本", "新聞",
+  "雑誌", "チラシ", "ポスター", "看板", "旗", "トロフィー", "メダル", "王冠", "指輪", "ネックレス",
+
+  "帽子", "ヘルメット", "マスク", "仮面", "マフラー", "手袋", "ネクタイ", "ベルト", "シャツ", "ドレス",
+  "着物", "浴衣", "制服", "スーツ", "パジャマ", "水着", "パンツ", "靴", "ブーツ", "スニーカー",
+  "ハイヒール", "サンダル", "靴下", "リュック", "スーツケース", "傘立て", "香水", "口紅", "ドライヤー", "歯ブラシ",
+  "顔", "目", "耳", "鼻", "口", "歯", "舌", "髪", "肌", "手",
+  "指", "爪", "腕", "肩", "背中", "お腹", "足", "心臓", "脳", "骨",
+  "筋肉", "血液", "涙", "汗", "声", "笑顔", "くしゃみ", "あくび", "いびき", "寝言",
+  "剣", "刀", "盾", "弓矢", "槍", "銃", "大砲", "爆弾", "手裏剣", "鎧",
+  "野球", "サッカー", "バスケ", "テニス", "卓球", "バレー", "ゴルフ", "水泳", "マラソン", "リレー",
+  "スキー", "スノボ", "スケート", "サーフィン", "ボクシング", "プロレス", "柔道", "剣道", "空手", "相撲",
+  "オリンピック", "ワールドカップ", "甲子園", "運動会", "文化祭", "卒業式", "入学式", "成人式", "結婚式", "誕生日",
+  "お正月", "節分", "バレンタイン", "ひな祭り", "エイプリルフール", "七夕", "お盆", "ハロウィン", "クリスマス", "大晦日",
+  "お祭り", "花火大会", "盆踊り", "初詣", "修学旅行", "遠足", "引っ越し", "同窓会", "忘年会", "新年会",
+  "ピアノ", "ギター", "バイオリン", "チェロ", "ドラム", "トランペット", "サックス", "フルート", "ハープ", "アコーディオン",
+  "マイク", "スピーカー", "ヘッドホン", "レコード", "オーケストラ", "合唱", "オペラ", "ミュージカル", "マジック", "占い",
+  "トランプ", "サイコロ", "将棋", "囲碁", "チェス", "オセロ", "麻雀", "パズル", "積み木", "プラモデル",
+  "テレビ", "ラジオ", "電話", "スマホ", "パソコン", "インターネット", "AI", "バーチャル", "ホログラム", "暗号",
+  "夢", "記憶", "秘密", "嘘", "約束", "直感", "運命", "奇跡", "伝説", "歴史",
+  "平和", "戦争", "自由", "法律", "税金", "選挙", "重力", "磁石", "電気",
+  "温度", "速度", "時間", "過去", "未来", "永遠", "無限", "ゼロ", "迷信", "心理学",
+  "宝石", "ダイヤモンド", "ルビー", "サファイア", "エメラルド", "黄金", "プラチナ", "銀", "鉄", "ガラス"
 ];
+
+const KEYWORD_DICTIONARY = Array.from(new Set(RAW_WORDS)).slice(0, 800);
 
 function generateAllCodeCards() {
   const nums = [1, 2, 3, 4];
@@ -294,7 +339,7 @@ function playSound(type) {
  * 3. 通信・状態管理（ホスト権威型 PeerJS）
  * ============================================================================
  */
-const ROOM_PREFIX = 'decrypto-jp-room-v10-';
+const ROOM_PREFIX = 'decrypto-jp-room-v13-';
 let peer = null;
 let isHost = false;
 let myPeerId = '';
@@ -310,6 +355,8 @@ let localDraft = {
   clues: ['', '', ''],
   decryptGuess: [1, 2, 3],
   chatInput: '',
+  chatFontSize: 'md', // 'sm' | 'md' | 'lg'
+  chatExpanded: false,
   timerRemaining: 45,
   timerRunning: false
 };
@@ -510,6 +557,7 @@ function createEmptyTeamData() {
     miscommTokens: 0,
     encryptorIndex: 0,
     currentEncryptorId: null,
+    currentEncryptorName: '',
     currentCode: null,
     currentClues: null,
     cluesSubmitted: false,
@@ -630,6 +678,7 @@ function processHostAction(senderId, action) {
     const mm = String(now.getMinutes()).padStart(2, '0');
     masterState.teamChats[player.team].push({
       id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      senderId: player.id,
       senderName: player.nickname,
       text,
       time: `${hh}:${mm}`
@@ -911,6 +960,7 @@ function setupTurn(roundNum, turnHalf) {
   const activeMembers = masterState.players.filter(p => p.team === activeKey);
   const encPlayer = activeMembers[activeTeamData.encryptorIndex % activeMembers.length];
   activeTeamData.currentEncryptorId = encPlayer.id;
+  activeTeamData.currentEncryptorName = encPlayer.nickname;
 
   if (activeTeamData.deck.length === 0) {
     activeTeamData.deck = shuffleArray(generateAllCodeCards());
@@ -987,6 +1037,7 @@ function evaluateTurnResult() {
 
   activeData.history.push({
     round: masterState.round,
+    encryptorName: activeData.currentEncryptorName || '',
     code: [...activeData.currentCode],
     clues: [...activeData.currentClues],
     decryptGuess: activeData.decryptGuess ? [...activeData.decryptGuess] : null,
@@ -1239,7 +1290,7 @@ function renderTitleScreen() {
     '        <i class="fa-solid fa-user-secret"></i>',
     '      </div>',
     '      <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900">DECRYPTO</h1>',
-    '      <p class="text-sm sm:text-base font-bold text-slate-600">完全交互ターン制（白→黒→白→黒…）・盗聴リアルタイム同期<br>厳選お題480語 ＆ 味方専用チャット搭載</p>',
+    `      <p class="text-sm sm:text-base font-bold text-slate-600">完全交互ターン制（白→黒→白→黒…）・盗聴リアルタイム同期<br>厳選お題${KEYWORD_DICTIONARY.length}語 ＆ 味方専用チャット搭載</p>`,
     '    </div>',
     '    <div class="space-y-4">',
     '      <div>',
@@ -1257,7 +1308,7 @@ function renderTitleScreen() {
     '      <button id="btn-join-room" onclick="joinRoom()" class="btn-press bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-3.5 px-4 rounded-xl shadow-md text-base sm:text-lg flex items-center justify-center gap-2"><i class="fa-solid fa-right-to-bracket"></i>部屋に参加する</button>',
     '    </div>',
     '    <div class="bg-slate-100 rounded-xl p-3.5 text-xs sm:text-sm text-slate-600 font-medium flex items-center justify-between">',
-    '      <span><i class="fa-solid fa-database mr-1.5 text-emerald-700"></i>厳選お題：480語</span>',
+    `      <span><i class="fa-solid fa-database mr-1.5 text-emerald-700"></i>厳選お題：${KEYWORD_DICTIONARY.length}語</span>`,
     '      <span><i class="fa-solid fa-users mr-1.5 text-slate-800"></i>対応人数：3〜8人</span>',
     '    </div>',
     '  </div>',
@@ -1415,6 +1466,24 @@ function submitTurnCluesAction() {
   sendActionToHost({ type: 'SUBMIT_TURN_CLUES', clues: [...localDraft.clues] });
 }
 
+const CLUE_SLOT_THEMES = [
+  {
+    card: 'bg-sky-50/90 border-2 border-sky-400',
+    badge: 'bg-sky-600 text-white',
+    activeBtn: 'bg-sky-600 text-white border-sky-800 ring-2 ring-sky-300 shadow'
+  },
+  {
+    card: 'bg-amber-50/90 border-2 border-amber-400',
+    badge: 'bg-amber-600 text-white',
+    activeBtn: 'bg-amber-600 text-white border-amber-800 ring-2 ring-amber-300 shadow'
+  },
+  {
+    card: 'bg-violet-50/90 border-2 border-violet-400',
+    badge: 'bg-violet-600 text-white',
+    activeBtn: 'bg-violet-600 text-white border-violet-800 ring-2 ring-violet-300 shadow'
+  }
+];
+
 function renderTurnGuessPanel(myTeamKey, activeKey, defendingKey, amIActiveEncryptor) {
   const activeData = viewState.teams[activeKey];
   const defendingData = viewState.teams[defendingKey];
@@ -1424,22 +1493,37 @@ function renderTurnGuessPanel(myTeamKey, activeKey, defendingKey, amIActiveEncry
   const activeMembersCount = viewState.players.filter(p => p.team === activeKey).length;
   const isSinglePlayerActiveTeam = activeMembersCount === 1;
 
-  const renderDecryptSelector = (slotIdx) => {
+  const renderDecryptSlot = (slotIdx) => {
+    const theme = CLUE_SLOT_THEMES[slotIdx];
     const currentVal = localDraft.decryptGuess[slotIdx];
-    return `<div class="flex gap-1.5 justify-center mt-1.5">${[1, 2, 3, 4].map(n => `<button type="button" onclick="selectDecryptDigit(${slotIdx}, ${n})" class="btn-press w-10 h-10 sm:w-11 sm:h-11 rounded-xl font-mono-tech font-black text-lg border-2 transition ${currentVal === n ? 'bg-slate-900 text-amber-400 border-slate-900 shadow' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">${n}</button>`).join('')}</div>`;
+    return [
+      `<div class="${theme.card} rounded-xl p-3 space-y-2">`,
+      `  <div class="text-center"><span class="${theme.badge} font-black text-xs px-2.5 py-0.5 rounded-full inline-block">ヒント ${slotIdx + 1}</span></div>`,
+      `  <div class="grid grid-cols-2 gap-1.5 max-w-[110px] mx-auto">${[1, 2, 3, 4].map(n => `<button type="button" onclick="selectDecryptDigit(${slotIdx}, ${n})" class="btn-press h-10 rounded-xl font-mono-tech font-black text-lg border-2 transition ${currentVal === n ? theme.activeBtn : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">${n}</button>`).join('')}</div>`,
+      `</div>`
+    ].join('');
   };
 
   const sharedDraft = Array.isArray(defendingData.interceptDraft) ? defendingData.interceptDraft : [1, 2, 3];
   const hasDuplicateInDraft = new Set(sharedDraft).size !== 3;
-  const renderSyncedInterceptSelector = (slotIdx) => {
+  const renderSyncedInterceptSlot = (slotIdx) => {
+    const theme = CLUE_SLOT_THEMES[slotIdx];
     const currentVal = sharedDraft[slotIdx];
-    return `<div class="flex gap-1.5 justify-center mt-1.5">${[1, 2, 3, 4].map(n => `<button type="button" onclick="updateSyncedInterceptDigit(${slotIdx}, ${n})" class="btn-press w-10 h-10 sm:w-11 sm:h-11 rounded-xl font-mono-tech font-black text-lg border-2 transition ${currentVal === n ? 'bg-rose-600 text-white border-rose-700 shadow' : 'bg-white text-slate-700 border-slate-300 hover:bg-rose-50'}">${n}</button>`).join('')}</div>`;
+    return [
+      `<div class="${theme.card} rounded-xl p-3 space-y-2">`,
+      `  <div class="text-center"><span class="${theme.badge} font-black text-xs px-2.5 py-0.5 rounded-full inline-block">敵ヒント ${slotIdx + 1}</span></div>`,
+      `  <div class="grid grid-cols-2 gap-1.5 max-w-[110px] mx-auto">${[1, 2, 3, 4].map(n => `<button type="button" onclick="updateSyncedInterceptDigit(${slotIdx}, ${n})" class="btn-press h-10 rounded-xl font-mono-tech font-black text-lg border-2 transition ${currentVal === n ? theme.activeBtn : 'bg-white text-slate-700 border-slate-300 hover:bg-white/80'}">${n}</button>`).join('')}</div>`,
+      `</div>`
+    ].join('');
   };
 
   const cluesBanner =
     `<div class="bg-slate-900 text-white rounded-2xl p-4 space-y-2.5">` +
     `<div class="flex items-center justify-between"><span class="text-xs font-black bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">${activeTeamName} のヒント公開中</span><span class="text-xs font-bold text-slate-300">${activeTeamName}解読: ${activeData.decryptSubmitted ? '完了' : '回答待ち'}${!isRound1 ? ` ／ ${defendingTeamName}盗聴: ${defendingData.interceptSubmitted ? '完了' : '回答待ち'}` : ''}</span></div>` +
-    `<div class="grid grid-cols-3 gap-2.5">${activeData.currentClues.map((c, i) => `<div class="bg-slate-800 border border-slate-700 rounded-xl p-3 text-center"><div class="text-xs font-bold text-amber-400">ヒント ${i + 1}</div><div class="text-base sm:text-xl font-black text-white mt-0.5 break-all">「${escapeHtml(c)}」</div></div>`).join('')}</div>` +
+    `<div class="grid grid-cols-3 gap-3">${activeData.currentClues.map((c, i) => {
+      const theme = CLUE_SLOT_THEMES[i];
+      return `<div class="bg-slate-800 border border-slate-700 rounded-xl p-3 text-center"><span class="${theme.badge} text-xs font-black px-2 py-0.5 rounded-full inline-block">ヒント ${i + 1}</span><div class="text-base sm:text-xl font-black text-white mt-1 break-all">「${escapeHtml(c)}」</div></div>`;
+    }).join('')}</div>` +
     `</div>`;
 
   if (myTeamKey === activeKey) {
@@ -1451,7 +1535,7 @@ function renderTurnGuessPanel(myTeamKey, activeKey, defendingKey, amIActiveEncry
         : (isSinglePlayerActiveTeam
           ? '<div class="bg-slate-100 border-2 border-slate-300 rounded-xl p-4 text-center font-bold text-slate-700">1人チームのため自チーム解読は自動スキップされます。相手チームの盗聴完了をお待ちください。</div>'
           : (!activeData.decryptSubmitted
-            ? `<div class="bg-sky-50 border-2 border-sky-300 rounded-xl p-4 space-y-3"><div class="text-sm sm:text-base font-black text-sky-950 text-center">【味方の解読】自チームの4つのキーワードから正解の3桁コード（1〜4の重複なし）を選択</div><div class="grid grid-cols-3 gap-2 max-w-md mx-auto">${[0, 1, 2].map(idx => `<div class="text-center"><span class="text-xs font-bold text-slate-600">ヒント${idx + 1}</span>${renderDecryptSelector(idx)}</div>`).join('')}</div><div class="text-center pt-1"><button onclick="submitDecryptGuessAction()" class="btn-press bg-sky-600 hover:bg-sky-700 text-white font-black px-8 py-3 rounded-xl shadow text-base"><i class="fa-solid fa-key mr-1.5"></i>自チーム解読を確定する</button></div></div>`
+            ? `<div class="bg-slate-50 border-2 border-slate-300 rounded-xl p-4 space-y-3"><div class="text-sm sm:text-base font-black text-slate-900 text-center">【味方の解読】自チームの4つのキーワードから正解の3桁コード（1〜4の重複なし）を選択</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">${[0, 1, 2].map(idx => renderDecryptSlot(idx)).join('')}</div><div class="text-center pt-1"><button onclick="submitDecryptGuessAction()" class="btn-press bg-sky-600 hover:bg-sky-700 text-white font-black px-8 py-3 rounded-xl shadow text-base"><i class="fa-solid fa-key mr-1.5"></i>自チーム解読を確定する</button></div></div>`
             : '<div class="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 text-center font-bold text-emerald-900"><i class="fa-solid fa-check-circle mr-1"></i>自チームの解読を送信しました！</div>')),
       '</div>'
     ].join('');
@@ -1463,9 +1547,9 @@ function renderTurnGuessPanel(myTeamKey, activeKey, defendingKey, amIActiveEncry
     isRound1
       ? `<div class="bg-slate-100 border-2 border-slate-300 rounded-xl p-5 text-center font-bold text-slate-700">第1ラウンドは盗聴（傍受）を行いません。${activeTeamName}の解読完了をお待ちください。</div>`
       : (!defendingData.interceptSubmitted
-        ? `<div class="bg-rose-50 border-2 border-rose-300 rounded-xl p-4 space-y-3">` +
+        ? `<div class="bg-slate-50 border-2 border-rose-300 rounded-xl p-4 space-y-3">` +
           `<div class="text-center space-y-1"><div class="text-sm sm:text-base font-black text-rose-950">【チーム共有・敵の盗聴（傍受）】味方と選択状況がリアルタイム同期されます（誰か1人が確定で提出完了）</div><div class="text-xs font-bold text-rose-800">現在の共有選択：<span class="font-mono-tech text-base bg-white px-2.5 py-0.5 rounded border border-rose-300">${sharedDraft.join(' - ')}</span>${defendingData.interceptLastEditor ? `<span class="ml-2 text-slate-600">（最終操作：${escapeHtml(defendingData.interceptLastEditor)}）</span>` : ''}</div></div>` +
-          `<div class="grid grid-cols-3 gap-2 max-w-md mx-auto">${[0, 1, 2].map(idx => `<div class="text-center"><span class="text-xs font-bold text-slate-600">敵ヒント${idx + 1}</span>${renderSyncedInterceptSelector(idx)}</div>`).join('')}</div>` +
+          `<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">${[0, 1, 2].map(idx => renderSyncedInterceptSlot(idx)).join('')}</div>` +
           (hasDuplicateInDraft ? '<div class="text-center text-xs font-black text-rose-700">※1〜4の数字は重複しないように3つ選んでください</div>' : '') +
           `<div class="text-center pt-1"><button onclick="submitSyncedInterceptAction()" ${hasDuplicateInDraft ? 'disabled' : ''} class="btn-press ${hasDuplicateInDraft ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'bg-rose-600 hover:bg-rose-700 text-white'} font-black px-8 py-3 rounded-xl shadow text-base"><i class="fa-solid fa-ear-listen mr-1.5"></i>このコードで盗聴を確定する</button></div>` +
           `</div>`
@@ -1558,11 +1642,28 @@ function renderTurnResultPanel() {
 function buildCluesByDigit(teamData) {
   const cluesByDigit = { 1: [], 2: [], 3: [], 4: [] };
   (teamData.history || []).forEach(h => {
+    const author = h.encryptorName || '不明';
     h.code.forEach((digit, idx) => {
-      cluesByDigit[digit].push(`R${h.round}: ${h.clues[idx]}`);
+      cluesByDigit[digit].push({
+        round: h.round,
+        clue: h.clues[idx],
+        author
+      });
     });
   });
   return cluesByDigit;
+}
+
+function renderClueHistoryItems(items) {
+  if (!items || items.length === 0) {
+    return '<div class="text-xs text-slate-400 py-2">記録なし</div>';
+  }
+  return items.map(item =>
+    `<div class="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">` +
+    `<div class="min-w-0"><span class="font-mono-tech font-bold text-slate-500 mr-1.5">R${item.round}</span><span class="font-black text-slate-900 break-all">${escapeHtml(item.clue)}</span></div>` +
+    `<span class="shrink-0 bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded text-[11px]"><i class="fa-solid fa-user mr-1 text-slate-400"></i>${escapeHtml(item.author)}</span>` +
+    `</div>`
+  ).join('');
 }
 
 function renderTeamRecordSheet(tKey, title) {
@@ -1572,10 +1673,37 @@ function renderTeamRecordSheet(tKey, title) {
 
   return [
     `<div class="bg-white border-2 ${isWhite ? 'border-sky-300' : 'border-amber-300'} rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-3">`,
-    `  <div class="flex items-center justify-between border-b border-slate-200 pb-2"><h4 class="font-black text-sm sm:text-base ${isWhite ? 'text-sky-950' : 'text-amber-950'}"><i class="fa-solid fa-table-list mr-1.5"></i>${title}</h4><span class="text-xs font-bold text-slate-500">番号別ヒント履歴</span></div>`,
-    `  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${[1, 2, 3, 4].map(digit => `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2"><div class="font-mono-tech font-black text-xs px-2 py-0.5 rounded inline-block mb-1 ${isWhite ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white'}">#${digit} ${t.keywords ? `(${escapeHtml(t.keywords[digit - 1])})` : ''}</div><ul class="text-xs font-bold text-slate-700 space-y-0.5 min-h-[44px]">${cluesByDigit[digit].length ? cluesByDigit[digit].map(item => `<li>・${escapeHtml(item)}</li>`).join('') : '<li class="text-slate-400 font-normal">記録なし</li>'}</ul></div>`).join('')}</div>`,
+    `  <div class="flex items-center justify-between border-b border-slate-200 pb-2"><h4 class="font-black text-sm sm:text-base ${isWhite ? 'text-sky-950' : 'text-amber-950'}"><i class="fa-solid fa-table-list mr-1.5"></i>${title}</h4><span class="text-xs font-bold text-slate-500">番号別ヒント履歴（作成者表示）</span></div>`,
+    `  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${[1, 2, 3, 4].map(digit =>
+      `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">` +
+      `<div class="flex items-center gap-1.5"><span class="font-mono-tech font-black text-xs px-2 py-0.5 rounded ${isWhite ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white'}">#${digit}</span><span class="text-xs font-black text-slate-800 truncate">${t.keywords ? escapeHtml(t.keywords[digit - 1]) : ''}</span></div>` +
+      `<div class="space-y-1">${renderClueHistoryItems(cluesByDigit[digit])}</div>` +
+      `</div>`
+    ).join('')}</div>`,
     '</div>'
   ].join('');
+}
+
+function setChatFontSize(size) {
+  playSound('tap');
+  localDraft.chatFontSize = size;
+  renderAll();
+  scrollChatToBottom();
+}
+
+function toggleChatExpanded() {
+  playSound('tap');
+  localDraft.chatExpanded = !localDraft.chatExpanded;
+  renderAll();
+  scrollChatToBottom();
+}
+
+function insertQuickChat(phrase) {
+  playSound('tap');
+  localDraft.chatInput = phrase;
+  renderAll();
+  const inp = document.getElementById('team-chat-input');
+  if (inp) inp.focus();
 }
 
 function renderTeamChatPanel() {
@@ -1584,13 +1712,51 @@ function renderTeamChatPanel() {
   const isWhite = me.team === 'WHITE';
   const messages = viewState.myTeamChat || [];
 
+  const textSizeClass = localDraft.chatFontSize === 'sm'
+    ? 'text-xs'
+    : (localDraft.chatFontSize === 'lg' ? 'text-base sm:text-lg' : 'text-sm sm:text-base');
+
+  const boxHeightClass = localDraft.chatExpanded ? 'h-72' : 'h-44';
+
+  const quickPhrases = ['1番くさい', '2番っぽい', '3番ありそう', '4番かも', 'これで確定しよう！'];
+
   return [
     `<div class="mt-5 bg-white border-3 ${isWhite ? 'team-white-border' : 'team-black-border'} rounded-2xl p-4 shadow-md space-y-3">`,
-    `  <div class="flex items-center justify-between border-b border-slate-200 pb-2"><h3 class="font-black text-base ${isWhite ? 'text-sky-950' : 'text-amber-950'} flex items-center gap-2"><i class="fa-solid fa-lock text-emerald-600"></i>味方専用チャット（${isWhite ? 'ホワイトチーム' : 'ブラックチーム'}のみ閲覧可・敵には完全非公開）</h3><span class="text-xs font-bold text-slate-500">${messages.length}件</span></div>`,
-    `  <div id="team-chat-box" class="bg-slate-50 border border-slate-200 rounded-xl p-3 h-40 overflow-y-auto space-y-2">${messages.length === 0 ? '<p class="text-xs sm:text-sm text-slate-400 font-bold text-center py-10">まだメッセージはありません。盗聴の推理や相談を味方に送りましょう！</p>' : messages.map(m => `<div class="bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm shadow-2xs"><div class="flex items-center justify-between text-xs mb-0.5"><span class="font-black text-slate-900">${escapeHtml(m.senderName)}</span><span class="font-mono-tech text-slate-400">${escapeHtml(m.time)}</span></div><div class="text-slate-800 font-bold break-all">${escapeHtml(m.text)}</div></div>`).join('')}</div>`,
-    '  <div class="flex gap-2">',
-    `    <input id="team-chat-input" type="text" maxlength="140" value="${escapeHtml(localDraft.chatInput)}" oninput="localDraft.chatInput = this.value" onkeydown="if(event.key==='Enter'){ sendTeamChatAction(); }" placeholder="味方だけに送るメッセージを入力..." class="flex-1 px-3.5 py-2.5 text-sm sm:text-base font-bold bg-slate-50 border-2 border-slate-300 rounded-xl focus:outline-none focus:bg-white focus:border-emerald-600" />`,
-    '    <button onclick="sendTeamChatAction()" class="btn-press bg-emerald-600 hover:bg-emerald-700 text-white font-black px-5 py-2.5 rounded-xl shadow text-sm sm:text-base flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-paper-plane"></i>送信</button>',
+    `  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">`,
+    `    <h3 class="font-black text-base ${isWhite ? 'text-sky-950' : 'text-amber-950'} flex items-center gap-2"><i class="fa-solid fa-lock text-emerald-600"></i>味方専用チャット（${isWhite ? 'ホワイト' : 'ブラック'}）<span class="text-xs font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">${messages.length}件</span></h3>`,
+    `    <div class="flex items-center gap-1.5">`,
+    `      <div class="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5 text-xs font-black">`,
+    `        <button type="button" onclick="setChatFontSize('sm')" class="px-2 py-1 rounded-md ${localDraft.chatFontSize === 'sm' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'}">小</button>`,
+    `        <button type="button" onclick="setChatFontSize('md')" class="px-2 py-1 rounded-md ${localDraft.chatFontSize === 'md' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'}">中</button>`,
+    `        <button type="button" onclick="setChatFontSize('lg')" class="px-2 py-1 rounded-md ${localDraft.chatFontSize === 'lg' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'}">大</button>`,
+    `      </div>`,
+    `      <button type="button" onclick="toggleChatExpanded()" class="btn-press bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold px-2.5 py-1 rounded-lg text-xs">${localDraft.chatExpanded ? '縮小' : '広げる'}</button>`,
+    `    </div>`,
+    `  </div>`,
+    `  <div id="team-chat-box" class="bg-slate-50 border border-slate-200 rounded-xl p-3 ${boxHeightClass} overflow-y-auto space-y-2.5">`,
+    messages.length === 0
+      ? '<p class="text-xs sm:text-sm text-slate-400 font-bold text-center py-12">まだメッセージはありません。盗聴の推理や相談を味方に送りましょう！</p>'
+      : messages.map(m => {
+        const isMine = m.senderId === myPeerId;
+        return [
+          `<div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">`,
+          `  <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 mb-0.5 px-1">`,
+          `    <span>${escapeHtml(m.senderName)}</span>`,
+          isMine ? '<span class="bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded text-[10px]">自分</span>' : '',
+          `    <span class="font-mono-tech text-slate-400">${escapeHtml(m.time)}</span>`,
+          `  </div>`,
+          `  <div class="max-w-[85%] rounded-2xl px-3.5 py-2 font-bold break-all shadow-2xs ${textSizeClass} ${isMine ? 'bg-emerald-600 text-white rounded-tr-xs' : 'bg-white text-slate-900 border border-slate-200 rounded-tl-xs'}">${escapeHtml(m.text)}</div>`,
+          `</div>`
+        ].join('');
+      }).join(''),
+    `  </div>`,
+    `  <div class="flex flex-wrap gap-1.5">`,
+    quickPhrases.map(ph => `<button type="button" onclick="insertQuickChat('${ph}')" class="btn-press bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold px-2.5 py-1 rounded-lg text-xs">+ ${ph}</button>`).join(''),
+    `  </div>`,
+    '  <div class="flex gap-2 items-center">',
+    `    <input id="team-chat-input" type="text" maxlength="140" value="${escapeHtml(localDraft.chatInput)}" oninput="localDraft.chatInput = this.value; const cnt = document.getElementById('chat-char-count'); if(cnt) cnt.textContent = this.value.length + '/140';" onkeydown="if(event.key==='Enter'){ sendTeamChatAction(); }" placeholder="味方だけに送るメッセージを入力..." class="flex-1 px-3.5 py-2.5 ${textSizeClass} font-bold bg-slate-50 border-2 border-slate-300 rounded-xl focus:outline-none focus:bg-white focus:border-emerald-600" />`,
+    `    <span id="chat-char-count" class="hidden sm:inline font-mono-tech text-xs font-bold text-slate-400 shrink-0">${localDraft.chatInput.length}/140</span>`,
+    '    <button type="button" onclick="sendTeamChatAction()" class="btn-press bg-emerald-600 hover:bg-emerald-700 text-white font-black px-5 py-2.5 rounded-xl shadow text-sm sm:text-base flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-paper-plane"></i>送信</button>',
     '  </div>',
     '</div>'
   ].join('');
@@ -1599,6 +1765,7 @@ function renderTeamChatPanel() {
 function sendTeamChatAction() {
   const text = normalizeText(localDraft.chatInput);
   if (!text) return;
+  playSound('tap');
   localDraft.chatInput = '';
   sendActionToHost({ type: 'SEND_TEAM_CHAT', text });
 }
@@ -1626,8 +1793,13 @@ function renderGameOverScreen() {
         `  <div class="flex items-center justify-between border-b border-slate-200 pb-2"><h3 class="text-lg font-black ${isW ? 'text-sky-950' : 'text-amber-950'}">${isW ? 'ホワイトチーム' : 'ブラックチーム'}の正体キーワード</h3><span class="text-xs font-black bg-slate-100 px-2.5 py-1 rounded-full">傍受: ${t.interceptTokens} / ミス: ${t.miscommTokens}</span></div>`,
         `  <div class="grid grid-cols-2 gap-2">${t.keywords.map((kw, i) => `<div class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 flex items-center gap-2"><span class="font-mono-tech font-black px-2 py-0.5 rounded text-sm ${isW ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white'}">#${i + 1}</span><span class="font-black text-base text-slate-900">${escapeHtml(kw)}</span></div>`).join('')}</div>`,
         `  <div class="space-y-2 pt-1">`,
-        `    <div class="text-xs font-black text-slate-600"><i class="fa-solid fa-note-sticky mr-1"></i>キーワードごとのヒントメモ結果</div>`,
-        `    <div class="grid grid-cols-2 gap-2">${[1, 2, 3, 4].map(digit => `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="flex items-center gap-1.5 mb-1"><span class="font-mono-tech font-black text-xs px-2 py-0.5 rounded ${isW ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white'}">#${digit}</span><span class="text-xs font-black text-slate-900 truncate">${t.keywords ? escapeHtml(t.keywords[digit - 1]) : ''}</span></div><ul class="text-xs font-bold text-slate-700 space-y-0.5">${cluesByDigit[digit].length ? cluesByDigit[digit].map(item => `<li>・${escapeHtml(item)}</li>`).join('') : '<li class="text-slate-400 font-normal">記録なし</li>'}</ul></div>`).join('')}</div>`,
+        `    <div class="text-xs font-black text-slate-600"><i class="fa-solid fa-note-sticky mr-1"></i>キーワードごとのヒントメモ結果（作成者表示）</div>`,
+        `    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${[1, 2, 3, 4].map(digit =>
+          `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">` +
+          `<div class="flex items-center gap-1.5"><span class="font-mono-tech font-black text-xs px-2 py-0.5 rounded ${isW ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white'}">#${digit}</span><span class="text-xs font-black text-slate-900 truncate">${t.keywords ? escapeHtml(t.keywords[digit - 1]) : ''}</span></div>` +
+          `<div class="space-y-1">${renderClueHistoryItems(cluesByDigit[digit])}</div>` +
+          `</div>`
+        ).join('')}</div>`,
         `  </div>`,
         `</div>`
       ].join('');

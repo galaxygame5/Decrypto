@@ -121,7 +121,7 @@ const RAW_WORDS = [
   "太陽", "月", "星", "地球", "宇宙", "銀河", "彗星", "隕石", "惑星", "衛星",
   "オーロラ", "虹", "雷", "稲妻", "台風", "竜巻", "吹雪", "霧", "雲", "雨",
   "雪", "氷", "氷山", "流氷", "霜", "朝露", "夕焼け", "朝焼け", "星空", "天の川",
-  "星座", "満月", "三日月", "新月", "日食", "月食", "流れ星", "蜃気楼", 
+  "星座", "満月", "三日月", "新月", "日食", "月食", "流れ星", "蜃気楼", "陽炎", "木枯らし",
   "春一番", "梅雨", "白夜", "極夜", "海", "空", "山", "川", "湖", "滝",
   "森", "林", "ジャングル", "砂漠", "オアシス", "草原", "湿原", "高原", "谷", "渓谷",
   "洞窟", "鍾乳洞", "火山", "溶岩", "マグマ", "地震", "津波", "雪崩", "地層", "化石",
@@ -133,7 +133,7 @@ const RAW_WORDS = [
   "シロクマ", "パンダ", "コアラ", "カンガルー", "ゾウ", "キリン", "カバ", "サイ", "シマウマ", "ゴリラ",
   "サル", "チンパンジー", "ウサギ", "リス", "ハムスター", "ネズミ", "ハリネズミ", "モグラ", "コウモリ", "シカ",
   "イノシシ", "ウマ", "ウシ", "ブタ", "ヒツジ", "ヤギ", "ラクダ", "トナカイ", "アルパカ", "ラッコ",
-  "アザラシ", "アシカ", "セイウチ", "クジラ", "イルカ", "シャチ", "サメ", "エイ", "マグロ",
+  "アザラシ", "アシカ", "セイウチ", "クジラ", "イルカ", "シャチ", "ジュゴン", "サメ", "エイ", "マグロ",
   "サケ", "タイ", "フグ", "ウナギ", "タコ", "イカ", "クラゲ", "カニ", "エビ", "貝",
   "真珠", "ヒトデ", "ウニ", "イソギンチャク", "カエル", "ヘビ", "トカゲ", "カメレオン", "ワニ", "カメ",
   "ウミガメ", "恐竜", "ワシ", "タカ", "ハヤブサ", "フクロウ", "カラス", "スズメ", "ハト", "ツバメ",
@@ -169,7 +169,7 @@ const RAW_WORDS = [
 
   "医者", "看護師", "薬剤師", "歯医者", "獣医", "整体師", "警察官", "刑事", "探偵", "スパイ",
   "怪盗", "泥棒", "海賊", "弁護士", "検察官", "裁判官", "消防士", "自衛官", "パイロット", "船長",
-  "宇宙飛行士", "運転手", "車掌", "駅員", "シェフ", "漁師", "農家", "大工",
+  "宇宙飛行士", "運転手", "車掌", "駅員", "料理人", "シェフ", "パティシエ", "漁師", "農家", "大工",
   "建築家", "陶芸家", "画家", "漫画家", "小説家", "編集者", "新聞記者", "カメラマン", "歌手", "アイドル",
   "俳優", "声優", "監督", "ダンサー", "ピアニスト", "指揮者", "マジシャン", "ピエロ", "モデル", "美容師",
   "教師", "教授", "博士", "科学者", "プログラマー", "社長", "秘書", "執事", "メイド", "ボディガード",
@@ -181,9 +181,9 @@ const RAW_WORDS = [
   "時計", "砂時計", "目覚まし時計", "カレンダー", "日記", "アルバム", "手紙", "はがき", "切手", "名刺",
   "財布", "通帳", "パスポート", "切符", "領収書", "宝くじ", "地図", "地球儀", "コンパス", "天秤",
   "鏡", "メガネ", "サングラス", "虫眼鏡", "顕微鏡", "望遠鏡", "双眼鏡", "カメラ", "懐中電灯", "ランタン",
-  "ろうそく", "マッチ", "ライター", "焚き火", "花火", "スポットライト", "照明", "傘", "レインコート",
+  "ろうそく", "マッチ", "ライター", "焚き火", "花火", "スポットライト", "照明", "傘", "日傘", "レインコート",
   "鍵", "南京錠", "金庫", "宝箱", "鎖", "ロープ", "はしご", "バケツ", "ほうき", "掃除機",
-  "洗濯機", "冷蔵庫", "電子レンジ", "エアコン", "扇風機", "ストーブ", "こたつ", "布団", "枕", 
+  "洗濯機", "冷蔵庫", "電子レンジ", "エアコン", "扇風機", "ストーブ", "こたつ", "布団", "枕", "ベッド",
   "ソファ", "椅子", "机", "本棚", "タンス", "カーテン", "じゅうたん", "クッション", "ぬいぐるみ", "人形",
   "はさみ", "カッター", "のり", "セロテープ", "ホッチキス", "鉛筆", "消しゴム", "ペン", "筆", "絵の具",
   "定規", "ノート", "教科書", "辞書", "図鑑", "百科事典", "小説", "漫画", "絵本", "新聞",
@@ -194,22 +194,21 @@ const RAW_WORDS = [
   "ハイヒール", "サンダル", "靴下", "リュック", "スーツケース", "傘立て", "香水", "口紅", "ドライヤー", "歯ブラシ",
   "顔", "目", "耳", "鼻", "口", "歯", "舌", "髪", "肌", "手",
   "指", "爪", "腕", "肩", "背中", "お腹", "足", "心臓", "脳", "骨",
-  "筋肉", "血液", "涙", "汗", "声", "笑顔", "くしゃみ", "あくび", "いびき", 
+  "筋肉", "血液", "涙", "汗", "声", "笑顔", "くしゃみ", "あくび", "いびき", "寝言",
   "剣", "刀", "盾", "弓矢", "槍", "銃", "大砲", "爆弾", "手裏剣", "鎧",
   "野球", "サッカー", "バスケ", "テニス", "卓球", "バレー", "ゴルフ", "水泳", "マラソン", "リレー",
   "スキー", "スノボ", "スケート", "サーフィン", "ボクシング", "プロレス", "柔道", "剣道", "空手", "相撲",
   "オリンピック", "ワールドカップ", "甲子園", "運動会", "文化祭", "卒業式", "入学式", "成人式", "結婚式", "誕生日",
   "お正月", "節分", "バレンタイン", "ひな祭り", "エイプリルフール", "七夕", "お盆", "ハロウィン", "クリスマス", "大晦日",
   "お祭り", "花火大会", "盆踊り", "初詣", "修学旅行", "遠足", "引っ越し", "同窓会", "忘年会", "新年会",
-  "ピアノ", "ギター", "バイオリン", "ドラム", "トランペット", "フルート", "ハープ", 
+  "ピアノ", "ギター", "バイオリン", "チェロ", "ドラム", "トランペット", "サックス", "フルート", "ハープ", "アコーディオン",
   "マイク", "スピーカー", "ヘッドホン", "レコード", "オーケストラ", "合唱", "オペラ", "ミュージカル", "マジック", "占い",
   "トランプ", "サイコロ", "将棋", "囲碁", "チェス", "オセロ", "麻雀", "パズル", "積み木", "プラモデル",
   "テレビ", "ラジオ", "電話", "スマホ", "パソコン", "インターネット", "AI", "バーチャル", "ホログラム", "暗号",
   "夢", "記憶", "秘密", "嘘", "約束", "直感", "運命", "奇跡", "伝説", "歴史",
   "平和", "戦争", "自由", "法律", "税金", "選挙", "重力", "磁石", "電気",
   "温度", "速度", "時間", "過去", "未来", "永遠", "無限", "ゼロ", "迷信", "心理学",
-  "宝石", "ダイヤモンド", "ルビー", "サファイア", "エメラルド", "黄金", "プラチナ", "銀", "鉄", "ガラス",
-"ドラゴン", "魔法", "城", "宝物", "剣", "盾", "王冠", "騎士", "勇者", "魔王", "呪文", "杖", "ポーション", "クリスタル", "ダンジョン", "迷宮", "落とし穴", "トラップ", "モンスター", "スライム", "ゴーレム", "フェニックス", "ペガサス", "精霊", "悪魔", "天使", "幽霊", "ゾンビ", "吸血鬼", "狼男", "魔女", "魔法使い", "召喚", "結界", "ワープ", "転生", "覚醒", "必殺技"
+  "宝石", "ダイヤモンド", "ルビー", "サファイア", "エメラルド", "黄金", "プラチナ", "銀", "鉄", "ガラス"
 ];
 
 const KEYWORD_DICTIONARY = Array.from(new Set(RAW_WORDS)).slice(0, 800);
@@ -337,10 +336,10 @@ function playSound(type) {
 
 /**
  * ============================================================================
- * 3. 通信・状態管理（ホスト権威型 PeerJS）
+ * 3. 通信・状態管理（ホスト権威型 PeerJS + 定期再同期）
  * ============================================================================
  */
-const ROOM_PREFIX = 'decrypto-jp-room-v14-';
+const ROOM_PREFIX = 'decrypto-jp-room-v15-';
 let peer = null;
 let isHost = false;
 let myPeerId = '';
@@ -348,6 +347,8 @@ let myNickname = '';
 let roomCode = '';
 let hostConn = null;
 let clientConns = {};
+let syncHeartbeatTimer = null;
+let clientSyncRetryTimer = null;
 
 let viewState = null;
 let masterState = null;
@@ -402,6 +403,24 @@ function closeRulesModal() {
   if (m) m.classList.add('hidden');
 }
 
+function startHostHeartbeat() {
+  if (syncHeartbeatTimer) clearInterval(syncHeartbeatTimer);
+  syncHeartbeatTimer = setInterval(() => {
+    if (isHost && masterState) {
+      pushStateToAllClients();
+    }
+  }, 1500);
+}
+
+function startClientSyncRetry(conn) {
+  if (clientSyncRetryTimer) clearInterval(clientSyncRetryTimer);
+  clientSyncRetryTimer = setInterval(() => {
+    if (!isHost && conn && conn.open && !viewState) {
+      conn.send({ type: 'REQUEST_SYNC', nickname: myNickname });
+    }
+  }, 1200);
+}
+
 function createRoom() {
   const nickInput = document.getElementById('input-nickname');
   const codeInput = document.getElementById('input-roomcode');
@@ -433,6 +452,7 @@ function createRoom() {
     myPeerId = id;
     initMasterState();
     setupHostListeners();
+    startHostHeartbeat();
     updateHeaderRoomUI();
     broadcastState();
     showToast(`部屋「${roomCode}」を作成しました！`, 'success');
@@ -478,15 +498,30 @@ function joinRoom() {
     const conn = peer.connect(ROOM_PREFIX + roomCode, { reliable: true });
     hostConn = conn;
 
+    const sendJoin = () => {
+      try {
+        conn.send({ type: 'JOIN_REQUEST', nickname: myNickname });
+      } catch (_) {}
+    };
+
     conn.on('open', () => {
-      conn.send({ type: 'JOIN_REQUEST', nickname: myNickname });
+      sendJoin();
+      startClientSyncRetry(conn);
     });
+
+    // openイベントが遅延・取りこぼしした場合のフォールバック
+    setTimeout(() => {
+      if (conn.open && !viewState) {
+        sendJoin();
+      }
+    }, 600);
 
     conn.on('data', (msg) => {
       handleClientMessage(msg);
     });
 
     conn.on('close', () => {
+      if (clientSyncRetryTimer) clearInterval(clientSyncRetryTimer);
       playSound('alert');
       showToast('ホストとの接続が切断されました', 'error');
       viewState = null;
@@ -574,9 +609,22 @@ function createEmptyTeamData() {
 
 function setupHostListeners() {
   peer.on('connection', (conn) => {
+    const registerConn = () => {
+      clientConns[conn.peer] = conn;
+      conn.send({
+        type: 'SYNC_STATE',
+        state: buildMaskedStateFor(conn.peer)
+      });
+    };
+
+    conn.on('open', registerConn);
+    if (conn.open) registerConn();
+
     conn.on('data', (msg) => {
+      clientConns[conn.peer] = conn;
       handleHostMessage(conn, msg);
     });
+
     conn.on('close', () => {
       const p = masterState.players.find(pl => pl.id === conn.peer);
       if (p) {
@@ -598,17 +646,34 @@ function sendActionToHost(actionObj) {
 
 function handleHostMessage(conn, msg) {
   if (!msg || typeof msg !== 'object') return;
+
+  if (msg.type === 'REQUEST_SYNC') {
+    const existing = masterState.players.find(p => p.id === conn.peer)
+      || (msg.nickname ? masterState.players.find(p => p.nickname === normalizeText(msg.nickname)) : null);
+    if (existing) {
+      existing.id = conn.peer;
+      existing.connected = true;
+      clientConns[conn.peer] = conn;
+    }
+    conn.send({
+      type: 'SYNC_STATE',
+      state: buildMaskedStateFor(conn.peer)
+    });
+    return;
+  }
+
   if (msg.type === 'JOIN_REQUEST') {
     const nick = normalizeText(msg.nickname) || 'ゲスト';
+    const existingByNick = masterState.players.find(p => p.nickname === nick);
+    if (existingByNick) {
+      existingByNick.id = conn.peer;
+      existingByNick.connected = true;
+      clientConns[conn.peer] = conn;
+      broadcastState();
+      return;
+    }
+
     if (masterState.phase !== 'LOBBY') {
-      const existing = masterState.players.find(p => p.nickname === nick && !p.connected);
-      if (existing) {
-        existing.id = conn.peer;
-        existing.connected = true;
-        clientConns[conn.peer] = conn;
-        broadcastState();
-        return;
-      }
       conn.send({ type: 'ERROR', message: '既にゲームが進行中です' });
       return;
     }
@@ -640,9 +705,17 @@ function handleClientMessage(msg) {
     showToast(msg.message, 'error');
     return;
   }
-  if (msg.type === 'SYNC_STATE') {
+  if (msg.type === 'SYNC_STATE' && msg.state) {
+    if (clientSyncRetryTimer) {
+      clearInterval(clientSyncRetryTimer);
+      clientSyncRetryTimer = null;
+    }
+    setConnectingUI(false);
+
     const prevPhase = viewState ? viewState.phase : null;
     const prevActive = viewState ? viewState.activeTeam : null;
+    const prevRound = viewState ? viewState.round : null;
+    const prevTurnHalf = viewState ? viewState.turnHalf : null;
     const prevChatLen = viewState && viewState.myTeamChat ? viewState.myTeamChat.length : 0;
 
     viewState = msg.state;
@@ -653,15 +726,23 @@ function handleClientMessage(msg) {
       playSound('tap');
     }
 
-    if (prevPhase !== viewState.phase || prevActive !== viewState.activeTeam) {
+    const stateChanged = (
+      prevPhase !== viewState.phase ||
+      prevActive !== viewState.activeTeam ||
+      prevRound !== viewState.round ||
+      prevTurnHalf !== viewState.turnHalf
+    );
+
+    if (stateChanged) {
       resetLocalDraftForPhase(viewState.phase);
       if (viewState.phase === 'GAME_OVER') {
         playSound('win');
         triggerConfetti();
-      } else if (viewState.phase === 'TURN_RESULT' || viewState.phase === 'TURN_GUESS') {
+      } else if (viewState.phase === 'TURN_RESULT' || viewState.phase === 'TURN_GUESS' || viewState.phase === 'TURN_CLUE') {
         playSound('action');
       }
     }
+
     renderAll();
     scrollChatToBottom();
   }
@@ -1135,7 +1216,7 @@ function proceedAfterTurnResult() {
  */
 function buildMaskedStateFor(recipientId) {
   const recipient = masterState.players.find(p => p.id === recipientId);
-  const myTeam = recipient ? recipient.team : null;
+  const myTeam = recipient ? recipient.team : 'WHITE';
   const isGameOver = masterState.phase === 'GAME_OVER';
   const activeKey = masterState.activeTeam;
   const defendingKey = activeKey === 'WHITE' ? 'BLACK' : 'WHITE';
@@ -1189,7 +1270,7 @@ function buildMaskedStateFor(recipientId) {
     turnHalf: masterState.turnHalf,
     activeTeam: masterState.activeTeam,
     pendingNextAction: masterState.pendingNextAction,
-    myTeamChat: myTeam ? masterState.teamChats[myTeam].map(m => ({ ...m })) : [],
+    myTeamChat: masterState.teamChats[myTeam] ? masterState.teamChats[myTeam].map(m => ({ ...m })) : [],
     teams: {
       WHITE: maskTeam('WHITE'),
       BLACK: maskTeam('BLACK')
@@ -1200,12 +1281,35 @@ function buildMaskedStateFor(recipientId) {
   };
 }
 
+function pushStateToAllClients() {
+  Object.entries(clientConns).forEach(([peerId, conn]) => {
+    if (conn && conn.open) {
+      try {
+        conn.send({
+          type: 'SYNC_STATE',
+          state: buildMaskedStateFor(peerId)
+        });
+      } catch (_) {}
+    }
+  });
+}
+
 function broadcastState() {
   const prevPhase = viewState ? viewState.phase : null;
   const prevActive = viewState ? viewState.activeTeam : null;
+  const prevRound = viewState ? viewState.round : null;
+  const prevTurnHalf = viewState ? viewState.turnHalf : null;
+
   viewState = buildMaskedStateFor(myPeerId);
 
-  if (prevPhase !== viewState.phase || prevActive !== viewState.activeTeam) {
+  const stateChanged = (
+    prevPhase !== viewState.phase ||
+    prevActive !== viewState.activeTeam ||
+    prevRound !== viewState.round ||
+    prevTurnHalf !== viewState.turnHalf
+  );
+
+  if (stateChanged) {
     resetLocalDraftForPhase(viewState.phase);
     if (viewState.phase === 'GAME_OVER') {
       playSound('win');
@@ -1214,15 +1318,7 @@ function broadcastState() {
   }
   renderAll();
   scrollChatToBottom();
-
-  Object.entries(clientConns).forEach(([peerId, conn]) => {
-    if (conn && conn.open) {
-      conn.send({
-        type: 'SYNC_STATE',
-        state: buildMaskedStateFor(peerId)
-      });
-    }
-  });
+  pushStateToAllClients();
 }
 
 function resetLocalDraftForPhase(newPhase) {
@@ -1256,12 +1352,11 @@ function renderAll() {
       return;
     }
 
-    // 入力欄にフォーカス中（またはIME変換中）のときはDOM破壊を避け、チャットログ等のみ部分更新
     const activeEl = document.activeElement;
-    const isTypingInInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+    const isTypingInChat = activeEl && activeEl.id === 'team-chat-input';
     const hasChatPanel = Boolean(document.getElementById('team-chat-box'));
 
-    if (isTypingInInput && hasChatPanel && viewState.phase !== 'GAME_OVER') {
+    if (isTypingInChat && hasChatPanel && viewState.phase !== 'GAME_OVER') {
       updateChatMessagesOnly();
       return;
     }
@@ -1420,7 +1515,7 @@ function renderLobbyScreen() {
 }
 
 function renderGameBoardScreen() {
-  const me = viewState.players.find(p => p.id === myPeerId);
+  const me = viewState.players.find(p => p.id === myPeerId) || { team: 'WHITE' };
   const myTeamKey = me.team;
   const activeKey = viewState.activeTeam;
   const defendingKey = activeKey === 'WHITE' ? 'BLACK' : 'WHITE';
@@ -1461,7 +1556,7 @@ function renderGameBoardScreen() {
     '  </div>',
     `  <div class="bg-white border-3 ${myTeamKey === 'WHITE' ? 'team-white-border' : 'team-black-border'} rounded-2xl p-3.5 sm:p-4 shadow-sm">`,
     `    <div class="flex items-center justify-between mb-2.5"><span class="text-xs sm:text-sm font-black ${myTeamKey === 'WHITE' ? 'text-sky-900' : 'text-amber-900'} flex items-center gap-1.5"><i class="fa-solid fa-eye-slash"></i>自チームの秘密キーワード（敵チームには完全非公開）</span><span class="text-xs font-bold text-slate-500">今ラウンドの自チーム親：<strong>${escapeHtml(myEncryptor ? myEncryptor.nickname : '')}</strong></span></div>`,
-    `    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${myTeam.keywords.map((word, idx) => {
+    `    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${(myTeam.keywords || []).map((word, idx) => {
       const num = idx + 1;
       const isHighlighted = amIActiveEncryptor && myTeam.currentCode && myTeam.currentCode.includes(num);
       return `<div class="card-slot rounded-xl p-2.5 sm:p-3 flex flex-col items-center justify-center relative ${isHighlighted ? 'ring-3 ring-emerald-500 bg-emerald-50/40' : ''}"><span class="absolute top-1.5 left-2 font-mono-tech font-black text-sm sm:text-base px-2 py-0.5 rounded ${myTeamKey === 'WHITE' ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white'}">#${num}</span><span class="text-base sm:text-xl font-black text-slate-900 mt-4 mb-1 text-center break-all">${escapeHtml(word)}</span></div>`;
@@ -1567,7 +1662,7 @@ function renderTurnGuessPanel(myTeamKey, activeKey, defendingKey, amIActiveEncry
   const cluesBanner =
     `<div class="bg-slate-900 text-white rounded-2xl p-4 space-y-2.5">` +
     `<div class="flex items-center justify-between"><span class="text-xs font-black bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">${activeTeamName} のヒント公開中</span><span class="text-xs font-bold text-slate-300">${activeTeamName}解読: ${activeData.decryptSubmitted ? '完了' : '回答待ち'}${!isRound1 ? ` ／ ${defendingTeamName}盗聴: ${defendingData.interceptSubmitted ? '完了' : '回答待ち'}` : ''}</span></div>` +
-    `<div class="grid grid-cols-3 gap-3">${activeData.currentClues.map((c, i) => {
+    `<div class="grid grid-cols-3 gap-3">${(activeData.currentClues || []).map((c, i) => {
       const theme = CLUE_SLOT_THEMES[i];
       return `<div class="bg-slate-800 border border-slate-700 rounded-xl p-3 text-center"><span class="${theme.badge} text-xs font-black px-2 py-0.5 rounded-full inline-block">ヒント ${i + 1}</span><div class="text-base sm:text-xl font-black text-white mt-1 break-all">「${escapeHtml(c)}」</div></div>`;
     }).join('')}</div>` +
@@ -1668,7 +1763,7 @@ function renderTurnResultPanel() {
     `  <div class="text-center border-b-2 border-slate-100 pb-3"><span class="bg-slate-900 text-amber-400 text-xs font-black px-3 py-1 rounded-full">ROUND ${s.round} - ${turnLabel} RESULT</span><h3 class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5">${activeName} の暗号 結果判定</h3></div>`,
     '  <div class="max-w-2xl mx-auto bg-slate-50 border-2 border-slate-300 rounded-2xl p-4 sm:p-5 space-y-3">',
     `    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><span class="font-black text-slate-900 text-base sm:text-lg">公開されたヒント</span><span class="bg-slate-900 text-amber-400 font-mono-tech font-black text-xl px-3.5 py-1 rounded-lg self-start sm:self-auto">正解コード: ${formatCode(s.code)}</span></div>`,
-    `    <div class="text-sm sm:text-base font-bold text-slate-800 bg-white p-3 rounded-xl border border-slate-200">「${s.clues.map(escapeHtml).join('」 / 「')}」</div>`,
+    `    <div class="text-sm sm:text-base font-bold text-slate-800 bg-white p-3 rounded-xl border border-slate-200">「${(s.clues || []).map(escapeHtml).join('」 / 「')}」</div>`,
     '    <div class="space-y-2 text-sm sm:text-base font-bold pt-1">',
     `      <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-slate-200"><span>${activeName}（自チーム解読）:</span>${s.decryptSkipped ? '<span class="text-slate-400">スキップ</span>' : `<span class="${s.decryptOk ? 'text-emerald-600' : 'text-rose-600 font-black'}">${formatCode(s.decryptGuess)} → ${s.decryptOk ? '成功！' : '失敗（ミス通信+1）'}</span>`}</div>`,
     s.round >= 2
@@ -1814,7 +1909,7 @@ function renderGameOverScreen() {
       return [
         `<div class="bg-white border-3 ${isW ? 'team-white-border' : 'team-black-border'} rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">`,
         `  <div class="flex items-center justify-between border-b border-slate-200 pb-2"><h3 class="text-lg font-black ${isW ? 'text-sky-950' : 'text-amber-950'}">${isW ? 'ホワイトチーム' : 'ブラックチーム'}の正体キーワード</h3><span class="text-xs font-black bg-slate-100 px-2.5 py-1 rounded-full">傍受: ${t.interceptTokens} / ミス: ${t.miscommTokens}</span></div>`,
-        `  <div class="grid grid-cols-2 gap-2">${t.keywords.map((kw, i) => `<div class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 flex items-center gap-2"><span class="font-mono-tech font-black px-2 py-0.5 rounded text-sm ${isW ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white'}">#${i + 1}</span><span class="font-black text-base text-slate-900">${escapeHtml(kw)}</span></div>`).join('')}</div>`,
+        `  <div class="grid grid-cols-2 gap-2">${(t.keywords || []).map((kw, i) => `<div class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 flex items-center gap-2"><span class="font-mono-tech font-black px-2 py-0.5 rounded text-sm ${isW ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white'}">#${i + 1}</span><span class="font-black text-base text-slate-900">${escapeHtml(kw)}</span></div>`).join('')}</div>`,
         `  <div class="space-y-2 pt-1">`,
         `    <div class="text-xs font-black text-slate-600"><i class="fa-solid fa-note-sticky mr-1"></i>キーワードごとのヒントメモ結果（作成者表示）</div>`,
         `    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${[1, 2, 3, 4].map(digit =>

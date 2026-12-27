@@ -317,7 +317,7 @@ function playSound(type) {
   } catch (_) {}
 }
 
-const ROOM_PREFIX = 'decrypto-jp-room-v17-';
+const ROOM_PREFIX = 'decrypto-jp-room-v18-';
 let peer = null;
 let isHost = false;
 let myPeerId = '';
@@ -393,19 +393,21 @@ function closeRulesModal() {
 function startHostHeartbeat() {
   if (syncHeartbeatTimer) clearInterval(syncHeartbeatTimer);
   syncHeartbeatTimer = setInterval(() => {
-    if (isHost && masterState && masterState.phase !== 'TURN_CLUE') {
+    if (isHost && masterState) {
       pushStateToAllClients();
     }
-  }, 4000);
+  }, 2500);
 }
 
 function startClientSyncRetry(conn) {
   if (clientSyncRetryTimer) clearInterval(clientSyncRetryTimer);
   clientSyncRetryTimer = setInterval(() => {
-    if (!isHost && conn && conn.open && !viewState) {
-      conn.send({ type: 'REQUEST_SYNC', nickname: myNickname });
+    if (!isHost && conn && conn.open) {
+      if (!viewState) {
+        conn.send({ type: 'REQUEST_SYNC', nickname: myNickname });
+      }
     }
-  }, 1500);
+  }, 2000);
 }
 
 function createRoom() {
@@ -545,6 +547,7 @@ function updateHeaderRoomUI() {
 
 function initMasterState() {
   masterState = {
+    stateRevision: 1,
     phase: 'LOBBY',
     players: [
       { id: myPeerId, nickname: myNickname, team: 'WHITE', isHost: true, connected: true }
@@ -589,6 +592,20 @@ function createEmptyTeamData() {
   };
 }
 
+function bumpMasterRevision() {
+  masterState.stateRevision = (masterState.stateRevision || 0) + 1;
+}
+
+function remapPlayerIdEverywhere(oldId, newId) {
+  if (!oldId || !newId || oldId === newId) return;
+  ['WHITE', 'BLACK'].forEach(tKey => {
+    const t = masterState.teams[tKey];
+    if (t.currentEncryptorId === oldId) {
+      t.currentEncryptorId = newId;
+    }
+  });
+}
+
 function setupHostListeners() {
   peer.on('connection', (conn) => {
     const registerConn = () => {
@@ -612,6 +629,7 @@ function setupHostListeners() {
       if (p) {
         p.connected = false;
         delete clientConns[conn.peer];
+        bumpMasterRevision();
         broadcastState();
       }
     });
@@ -633,8 +651,10 @@ function handleHostMessage(conn, msg) {
     const existing = masterState.players.find(p => p.id === conn.peer)
       || (msg.nickname ? masterState.players.find(p => p.nickname === normalizeText(msg.nickname)) : null);
     if (existing) {
+      const oldId = existing.id;
       existing.id = conn.peer;
       existing.connected = true;
+      remapPlayerIdEverywhere(oldId, conn.peer);
       clientConns[conn.peer] = conn;
     }
     conn.send({
@@ -648,9 +668,12 @@ function handleHostMessage(conn, msg) {
     const nick = normalizeText(msg.nickname) || 'ゲスト';
     const existingByNick = masterState.players.find(p => p.nickname === nick);
     if (existingByNick) {
+      const oldId = existingByNick.id;
       existingByNick.id = conn.peer;
       existingByNick.connected = true;
+      remapPlayerIdEverywhere(oldId, conn.peer);
       clientConns[conn.peer] = conn;
+      bumpMasterRevision();
       broadcastState();
       return;
     }
@@ -673,6 +696,7 @@ function handleHostMessage(conn, msg) {
       isHost: false,
       connected: true
     });
+    bumpMasterRevision();
     broadcastState();
     return;
   }
@@ -686,9 +710,12 @@ function computeStateSignature(st) {
   const defDraft = st.teams && st.teams[defKey] ? JSON.stringify(st.teams[defKey].interceptDraft) : '';
   const chatLen = st.myTeamChat ? st.myTeamChat.length : 0;
   const playersSig = (st.players || []).map(p => `${p.id}:${p.team}`).join(',');
-  const wSig = st.teams && st.teams.WHITE ? `${st.teams.WHITE.interceptTokens}-${st.teams.WHITE.miscommTokens}-${st.teams.WHITE.decryptSubmitted}-${st.teams.WHITE.interceptSubmitted}-${st.teams.WHITE.history.length}` : '';
-  const bSig = st.teams && st.teams.BLACK ? `${st.teams.BLACK.interceptTokens}-${st.teams.BLACK.miscommTokens}-${st.teams.BLACK.decryptSubmitted}-${st.teams.BLACK.interceptSubmitted}-${st.teams.BLACK.history.length}` : '';
-  return `${st.phase}|${st.round}|${st.turnHalf}|${st.activeTeam}|${st.firstTeam}|${chatLen}|${defDraft}|${playersSig}|${wSig}|${bSig}`;
+  const wT = st.teams && st.teams.WHITE;
+  const bT = st.teams && st.teams.BLACK;
+  const wSig = wT ? `${wT.interceptTokens}-${wT.miscommTokens}-${wT.currentEncryptorId}-${wT.cluesSubmitted}-${wT.decryptSubmitted}-${wT.interceptSubmitted}-${wT.history.length}` : '';
+  const bSig = bT ? `${bT.interceptTokens}-${bT.miscommTokens}-${bT.currentEncryptorId}-${bT.cluesSubmitted}-${bT.decryptSubmitted}-${bT.interceptSubmitted}-${bT.history.length}` : '';
+  const sumSig = st.lastTurnSummary ? `${st.lastTurnSummary.round}-${st.lastTurnSummary.turnHalf}-${st.lastTurnSummary.activeTeam}` : '';
+  return `${st.stateRevision || 0}|${st.phase}|${st.round}|${st.turnHalf}|${st.activeTeam}|${st.firstTeam}|${chatLen}|${defDraft}|${playersSig}|${wSig}|${bSig}|${sumSig}`;
 }
 
 function handleClientMessage(msg) {
@@ -735,11 +762,15 @@ function handleClientMessage(msg) {
       } else if (viewState.phase === 'TURN_RESULT' || viewState.phase === 'TURN_GUESS' || viewState.phase === 'TURN_CLUE') {
         playSound('action');
       }
+      lastRenderedSignature = nextSig;
+      renderAll(true);
+      scrollChatToBottom();
+      return;
     }
 
     if (nextSig !== lastRenderedSignature) {
       lastRenderedSignature = nextSig;
-      renderAll();
+      renderAll(false);
       scrollChatToBottom();
     }
   }
@@ -765,6 +796,7 @@ function processHostAction(senderId, action) {
     if (masterState.teamChats[player.team].length > 100) {
       masterState.teamChats[player.team].shift();
     }
+    bumpMasterRevision();
     broadcastState();
     return;
   }
@@ -773,6 +805,7 @@ function processHostAction(senderId, action) {
     if (masterState.phase !== 'LOBBY') return;
     if (action.team !== 'WHITE' && action.team !== 'BLACK') return;
     player.team = action.team;
+    bumpMasterRevision();
     broadcastState();
     return;
   }
@@ -783,6 +816,7 @@ function processHostAction(senderId, action) {
     shuffled.forEach((p, idx) => {
       p.team = idx % 2 === 0 ? 'WHITE' : 'BLACK';
     });
+    bumpMasterRevision();
     broadcastState();
     return;
   }
@@ -791,6 +825,7 @@ function processHostAction(senderId, action) {
     if (!player.isHost || masterState.phase !== 'LOBBY') return;
     if (action.team === 'WHITE' || action.team === 'BLACK') {
       masterState.firstTeam = action.team;
+      bumpMasterRevision();
       broadcastState();
     }
     return;
@@ -816,6 +851,7 @@ function processHostAction(senderId, action) {
     }
 
     startNewGame();
+    bumpMasterRevision();
     broadcastState();
     return;
   }
@@ -845,6 +881,7 @@ function processHostAction(senderId, action) {
     tData.cluesSubmitted = true;
 
     advanceToTurnGuessPhase();
+    bumpMasterRevision();
     broadcastState();
     return;
   }
@@ -873,6 +910,7 @@ function processHostAction(senderId, action) {
     tData.decryptSubmitted = true;
 
     checkTurnGuessComplete();
+    bumpMasterRevision();
     broadcastState();
     return;
   }
@@ -895,6 +933,7 @@ function processHostAction(senderId, action) {
     defData.interceptDraft = nextDraft;
     defData.interceptLastEditor = player.nickname;
 
+    bumpMasterRevision();
     broadcastState();
     return;
   }
@@ -923,6 +962,7 @@ function processHostAction(senderId, action) {
     defData.interceptSubmitted = true;
 
     checkTurnGuessComplete();
+    bumpMasterRevision();
     broadcastState();
     return;
   }
@@ -930,6 +970,7 @@ function processHostAction(senderId, action) {
   if (action.type === 'NEXT_STEP_AFTER_TURN') {
     if (!player.isHost || masterState.phase !== 'TURN_RESULT') return;
     proceedAfterTurnResult();
+    bumpMasterRevision();
     broadcastState();
     return;
   }
@@ -941,6 +982,7 @@ function processHostAction(senderId, action) {
     masterState.winner = null;
     masterState.winReason = '';
     masterState.pendingNextAction = null;
+    bumpMasterRevision();
     broadcastState();
     return;
   }
@@ -1233,6 +1275,7 @@ function buildMaskedStateFor(recipientId) {
   };
 
   return {
+    stateRevision: masterState.stateRevision || 0,
     phase: masterState.phase,
     players: masterState.players.map(p => ({ ...p })),
     round: masterState.round,
@@ -1288,7 +1331,7 @@ function broadcastState() {
       triggerConfetti();
     }
   }
-  renderAll();
+  renderAll(stateChanged);
   scrollChatToBottom();
   pushStateToAllClients();
 }
@@ -1309,13 +1352,16 @@ function triggerConfetti() {
   }
 }
 
-function isClueInputFocused() {
-  const activeEl = document.activeElement;
-  if (!activeEl) return false;
-  return isComposingInput || /^clue-input-[0-2]$/.test(activeEl.id || '');
+function saveDraftInputsFromDom() {
+  for (let i = 0; i < 3; i++) {
+    const el = document.getElementById(`clue-input-${i}`);
+    if (el) localDraft.clues[i] = el.value;
+  }
+  const chatEl = document.getElementById('team-chat-input');
+  if (chatEl) localDraft.chatInput = chatEl.value;
 }
 
-function renderAll() {
+function renderAll(forceFullRender = false) {
   const root = document.getElementById('app-root');
   if (!root) return;
 
@@ -1325,19 +1371,18 @@ function renderAll() {
       return;
     }
 
-    if (viewState.phase === 'TURN_CLUE' && isClueInputFocused()) {
-      updateChatMessagesOnly();
-      return;
-    }
-
     const activeEl = document.activeElement;
     const isTypingInInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
     const hasChatPanel = Boolean(document.getElementById('team-chat-box'));
 
-    if ((isTypingInInput || isComposingInput) && hasChatPanel && viewState.phase !== 'GAME_OVER') {
+    if (!forceFullRender && (isTypingInInput || isComposingInput) && hasChatPanel && viewState.phase !== 'GAME_OVER') {
       updateChatMessagesOnly();
       return;
     }
+
+    const prevFocusedId = activeEl ? activeEl.id : '';
+    const prevSelStart = (activeEl && typeof activeEl.selectionStart === 'number') ? activeEl.selectionStart : null;
+    const prevSelEnd = (activeEl && typeof activeEl.selectionEnd === 'number') ? activeEl.selectionEnd : null;
 
     switch (viewState.phase) {
       case 'LOBBY':
@@ -1354,6 +1399,16 @@ function renderAll() {
       default:
         root.innerHTML = renderTitleScreen();
         break;
+    }
+
+    if (!forceFullRender && prevFocusedId) {
+      const restored = document.getElementById(prevFocusedId);
+      if (restored && (restored.tagName === 'INPUT' || restored.tagName === 'TEXTAREA')) {
+        restored.focus();
+        if (prevSelStart !== null && prevSelEnd !== null && typeof restored.setSelectionRange === 'function') {
+          try { restored.setSelectionRange(prevSelStart, prevSelEnd); } catch (_) {}
+        }
+      }
     }
   } catch (err) {
     const errMsg = err && err.message ? err.message : String(err);
@@ -1582,11 +1637,8 @@ function renderTurnCluePanel(myTeamKey, activeKey, amIActiveEncryptor) {
 }
 
 function submitTurnCluesAction() {
-  const clues = [0, 1, 2].map(i => {
-    const el = document.getElementById(`clue-input-${i}`);
-    return el ? el.value : (localDraft.clues[i] || '');
-  });
-  localDraft.clues = clues;
+  saveDraftInputsFromDom();
+  const clues = [...localDraft.clues];
   playSound('action');
   sendActionToHost({ type: 'SUBMIT_TURN_CLUES', clues });
 }
@@ -1674,7 +1726,7 @@ function renderTurnGuessPanel(myTeamKey, activeKey, defendingKey, amIActiveEncry
 function selectDecryptDigit(slotIdx, val) {
   playSound('tap');
   localDraft.decryptGuess[slotIdx] = val;
-  renderAll();
+  renderAll(true);
 }
 
 function updateSyncedInterceptDigit(slotIdx, val) {
@@ -1789,14 +1841,14 @@ function renderTeamRecordSheet(tKey, title) {
 function setChatFontSize(size) {
   playSound('tap');
   localDraft.chatFontSize = size;
-  renderAll();
+  renderAll(true);
   scrollChatToBottom();
 }
 
 function toggleChatExpanded() {
   playSound('tap');
   localDraft.chatExpanded = !localDraft.chatExpanded;
-  renderAll();
+  renderAll(true);
   scrollChatToBottom();
 }
 
@@ -1905,7 +1957,7 @@ function toggleTimer() {
       }
     }, 1000);
   }
-  renderAll();
+  renderAll(true);
 }
 
 function stopTimer() {
@@ -1920,7 +1972,7 @@ function resetTimer() {
   playSound('tap');
   stopTimer();
   localDraft.timerRemaining = 45;
-  renderAll();
+  renderAll(true);
 }
 
 function escapeHtml(str) {
@@ -1934,9 +1986,9 @@ function escapeHtml(str) {
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', renderAll);
+  document.addEventListener('DOMContentLoaded', () => renderAll(true));
 } else {
-  renderAll();
+  renderAll(true);
 }
 </script>
 </body>
